@@ -1,21 +1,60 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import HomeScreen from '../screens/HomeScreen';
-import LoginScreen from '../screens/LoginScreen';
-import RegisterScreen from '../screens/RegisterScreen';
-import DashboardScreen from '../screens/DashboardScreen';
+import {NavigationContainer, DefaultTheme} from '@react-navigation/native';
+import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import CaseSelectScreen from '../screens/CaseSelectScreen';
+import CaseHubScreen from '../screens/CaseHubScreen';
+import InterrogationScreen from '../screens/InterrogationScreen';
+import SceneExploreScreen from '../screens/SceneExploreScreen';
+import AccusationScreen from '../screens/AccusationScreen';
+import OnboardingScreen from '../screens/OnboardingScreen';
+import AuthScreen from '../screens/AuthScreen';
+import {useAuth} from '../context/AuthContext';
+import {colors} from '../theme';
+import {ActivityIndicator, View} from 'react-native';
 
 const Stack = createNativeStackNavigator();
 
+const navTheme = {
+  ...DefaultTheme,
+  dark: true,
+  colors: {
+    ...DefaultTheme.colors,
+    background: colors.bg,
+    card: colors.bg,
+    text: colors.text,
+    border: colors.border,
+    primary: colors.accent,
+  },
+};
+
 export default function AppNavigator() {
+  const {loading, onboardingSeen, token} = useAuth();
+
+  if (loading) {
+    return (
+      <View style={{flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center'}}>
+        <ActivityIndicator color={colors.gold} />
+      </View>
+    );
+  }
+
   return (
-    <NavigationContainer>
-      <Stack.Navigator initialRouteName="Home">
-        <Stack.Screen name="Login" component={LoginScreen} />
-        <Stack.Screen name="Home" component={HomeScreen} />
-        <Stack.Screen name="Register" component={RegisterScreen} />
-        <Stack.Screen name="Dashboard" component={DashboardScreen} />
+    <NavigationContainer theme={navTheme}>
+      <Stack.Navigator
+        screenOptions={{headerShown: false, contentStyle: {backgroundColor: colors.bg}}}>
+        {!onboardingSeen ? (
+          <Stack.Screen name="Onboarding" component={OnboardingScreen} />
+        ) : !token ? (
+          <Stack.Screen name="Auth" component={AuthScreen} />
+        ) : (
+          <>
+            <Stack.Screen name="CaseSelect" component={CaseSelectScreen} />
+            <Stack.Screen name="CaseHub" component={CaseHubScreen} />
+            <Stack.Screen name="Interrogation" component={InterrogationScreen} />
+            <Stack.Screen name="SceneExplore" component={SceneExploreScreen} />
+            <Stack.Screen name="Accusation" component={AccusationScreen} />
+          </>
+        )}
       </Stack.Navigator>
     </NavigationContainer>
   );
