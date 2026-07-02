@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   Alert,
   ScrollView,
@@ -10,6 +10,7 @@ import {
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useGame} from '../context/GameContext';
 import {AccuseResponse} from '../api/gameService';
+import {markCaseSolved} from '../game/levels';
 import {colors, font, radius, space} from '../theme';
 
 export default function AccusationScreen({navigation}: any) {
@@ -17,6 +18,13 @@ export default function AccusationScreen({navigation}: any) {
   const [selected, setSelected] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<AccuseResponse | null>(null);
+
+  // Al resolver correctamente, guarda el caso como resuelto (desbloquea niveles).
+  useEffect(() => {
+    if (result?.correct && session?.case?.id) {
+      markCaseSolved(session.case.id);
+    }
+  }, [result, session?.case?.id]);
 
   if (!session) return null;
 

@@ -125,6 +125,10 @@ export const gameService = {
     const res = await client.get('/game/cases');
     return res.data.cases;
   },
+  getProgress: async (): Promise<string[]> => {
+    const res = await client.get('/game/progress');
+    return res.data.solvedCaseIds;
+  },
   startSession: async (caseId: string): Promise<SessionState> => {
     const res = await client.post('/game/sessions', {caseId});
     return res.data;

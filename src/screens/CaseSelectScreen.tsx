@@ -1,105 +1,369 @@
-import React, {useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
   ActivityIndicator,
   Alert,
-  FlatList,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {Lock, Check, Star, Fingerprint} from 'lucide-react-native';
 import {gameService, CaseSummary} from '../api/gameService';
 import {useGame} from '../context/GameContext';
+import {buildBoard, getSolvedCaseIds, Board, CaseNode, Tier} from '../game/levels';
 import {colors, font, radius, space} from '../theme';
 
 export default function CaseSelectScreen({navigation}: any) {
   const [cases, setCases] = useState<CaseSummary[]>([]);
+  const [solved, setSolved] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const {startCase, loading: starting} = useGame();
 
-  useEffect(() => {
-    gameService
-      .listCases()
-      .then(setCases)
-      .catch(e =>
-        Alert.alert(
-          'No se pudo conectar',
-          `Asegúrate que el backend esté corriendo.\n\n${e?.message || e}`,
-        ),
-      )
-      .finally(() => setLoading(false));
+  const load = useCallback(async () => {
+    try {
+      const [list, solvedIds] = await Promise.all([
+        gameService.listCases(),
+        getSolvedCaseIds(),
+      ]);
+      setCases(list);
+      setSolved(solvedIds);
+    } catch (e: any) {
+      Alert.alert(
+        'No se pudo conectar',
+        `Asegúrate que el backend esté corriendo.\n\n${e?.message || e}`,
+      );
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const onSelect = async (c: CaseSummary) => {
+  useEffect(() => {
+    load();
+    // recarga el progreso al volver de una partida (marca resueltos)
+    const unsub = navigation.addListener('focus', () => {
+      getSolvedCaseIds().then(setSolved);
+    });
+    return unsub;
+  }, [load, navigation]);
+
+  const onSelect = async (node: CaseNode) => {
+    if (node.locked) {
+      Alert.alert(
+        'Expediente clasificado',
+        'Resuelve todos los casos del nivel anterior para desbloquear este nivel.',
+      );
+      return;
+    }
     try {
-      await startCase(c.id);
+      await startCase(node.data.id);
       navigation.replace('CaseHub');
     } catch (e: any) {
       Alert.alert('Error', e?.message || 'No se pudo iniciar el caso');
     }
   };
 
+  const board: Board = buildBoard(cases, solved);
+
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
-        <Text style={styles.subtitle}>Investigación</Text>
-        <Text style={styles.title}>Casos abiertos</Text>
+        <Text style={styles.kicker}>ARCHIVO CRIMINAL</Text>
+        <Text style={styles.title}>Expedientes</Text>
+        {!loading && (
+          <View style={styles.rankCard}>
+            <Fingerprint size={22} color={colors.gold} />
+            <View style={{flex: 1}}>
+              <Text style={styles.rankName}>{board.rank}</Text>
+              <View style={styles.progressTrack}>
+                <View
+                  style={[
+                    styles.progressFill,
+                    {
+                      width: `${
+                        board.total ? (board.solvedTotal / board.total) * 100 : 0
+                      }%`,
+                    },
+                  ]}
+                />
+              </View>
+            </View>
+            <Text style={styles.progressTxt}>
+              {board.solvedTotal}/{board.total}
+            </Text>
+          </View>
+        )}
       </View>
+
       {loading ? (
-        <ActivityIndicator color={colors.gold} style={{marginTop: 40}} />
+        <ActivityIndicator color={colors.gold} style={{marginTop: 48}} />
       ) : (
-        <FlatList
-          data={cases}
-          keyExtractor={c => c.id}
-          contentContainerStyle={styles.list}
-          renderItem={({item}) => (
-            <TouchableOpacity
-              style={styles.card}
-              activeOpacity={0.85}
-              disabled={starting}
-              onPress={() => onSelect(item)}>
-              <View style={styles.cardHeaderRow}>
-                <Text style={styles.diff}>{item.difficulty.toUpperCase()}</Text>
-                <Text style={styles.diff}>{item.suspectsCount} sospechosos</Text>
-              </View>
-              <Text style={styles.cardTitle}>{item.title}</Text>
-              <Text style={styles.cardMeta}>
-                Víctima: {item.victim.name} — {item.victim.occupation}
-              </Text>
-              <Text style={styles.cardSyn} numberOfLines={4}>
-                {item.synopsis}
-              </Text>
-              <View style={styles.cta}>
-                <Text style={styles.ctaTxt}>ABRIR EXPEDIENTE →</Text>
-              </View>
-            </TouchableOpacity>
-          )}
-        />
+        <ScrollView contentContainerStyle={styles.scroll}>
+          {board.tiers.map(tier => (
+            <TierSection
+              key={tier.level}
+              tier={tier}
+              starting={starting}
+              onSelect={onSelect}
+            />
+          ))}
+        </ScrollView>
       )}
     </SafeAreaView>
   );
 }
 
+function TierSection({
+  tier,
+  starting,
+  onSelect,
+}: {
+  tier: Tier;
+  starting: boolean;
+  onSelect: (n: CaseNode) => void;
+}) {
+  return (
+    <View style={styles.tier}>
+      <View style={styles.tierHeader}>
+        <View style={[styles.levelChip, tier.locked && styles.levelChipLocked]}>
+          <Text style={styles.levelChipTxt}>{tier.displayLevel}</Text>
+        </View>
+        <View style={{flex: 1}}>
+          <Text style={styles.tierLabel}>NIVEL {tier.displayLevel}</Text>
+          <Text style={[styles.tierName, tier.locked && styles.dim]}>
+            {tier.name.toUpperCase()}
+          </Text>
+        </View>
+        {tier.locked ? (
+          <Lock size={18} color={colors.textDim} />
+        ) : (
+          <Text style={styles.tierProgress}>
+            {tier.solvedCount}/{tier.cases.length}
+          </Text>
+        )}
+      </View>
+
+      {tier.cases.map((node, i) => (
+        <NodeRow
+          key={node.data.id}
+          node={node}
+          first={i === 0}
+          last={i === tier.cases.length - 1}
+          starting={starting}
+          onSelect={onSelect}
+        />
+      ))}
+    </View>
+  );
+}
+
+function NodeRow({
+  node,
+  first,
+  last,
+  starting,
+  onSelect,
+}: {
+  node: CaseNode;
+  first: boolean;
+  last: boolean;
+  starting: boolean;
+  onSelect: (n: CaseNode) => void;
+}) {
+  const {data} = node;
+  return (
+    <View style={styles.nodeRow}>
+      {/* Columna del "hilo" con el pin numerado */}
+      <View style={styles.spine}>
+        {!first && <View style={styles.threadTop} />}
+        {!last && <View style={styles.threadBottom} />}
+        <View
+          style={[
+            styles.pin,
+            node.solved && styles.pinSolved,
+            node.locked && styles.pinLocked,
+          ]}>
+          {node.solved ? (
+            <Check size={20} color={colors.bg} strokeWidth={3} />
+          ) : node.locked ? (
+            <Lock size={16} color={colors.textDim} />
+          ) : (
+            <Text style={styles.pinTxt}>{node.index}</Text>
+          )}
+        </View>
+      </View>
+
+      {/* Tarjeta del caso */}
+      <TouchableOpacity
+        style={[
+          styles.card,
+          node.solved && styles.cardSolved,
+          node.locked && styles.cardLocked,
+        ]}
+        activeOpacity={node.locked ? 1 : 0.85}
+        disabled={starting}
+        onPress={() => onSelect(node)}>
+        <View style={styles.cardTopRow}>
+          <Stars count={node.stars} dim={node.locked} />
+          {node.solved && (
+            <Text style={styles.solvedTag}>RESUELTO ✓</Text>
+          )}
+        </View>
+        <Text style={[styles.cardTitle, node.locked && styles.dim]} numberOfLines={1}>
+          {node.locked ? 'Expediente clasificado' : data.title}
+        </Text>
+        {node.locked ? (
+          <Text style={styles.cardLockedMeta}>
+            🔒 Bloqueado — resuelve el nivel anterior
+          </Text>
+        ) : (
+          <>
+            <Text style={styles.cardMeta} numberOfLines={1}>
+              Víctima: {data.victim.name} · {data.suspectsCount} sospechosos
+            </Text>
+            <Text style={styles.cardSyn} numberOfLines={2}>
+              {data.synopsis}
+            </Text>
+            <Text style={styles.cta}>
+              {node.solved ? 'REABRIR EXPEDIENTE →' : 'ABRIR EXPEDIENTE →'}
+            </Text>
+          </>
+        )}
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+function Stars({count, dim}: {count: number; dim?: boolean}) {
+  return (
+    <View style={{flexDirection: 'row'}}>
+      {[1, 2, 3].map(i => {
+        const filled = i <= count;
+        return (
+          <Star
+            key={i}
+            size={14}
+            color={filled ? (dim ? colors.textDim : colors.gold) : colors.border}
+            fill={filled ? (dim ? colors.textDim : colors.gold) : 'none'}
+            style={{marginRight: 2}}
+          />
+        );
+      })}
+    </View>
+  );
+}
+
+const PIN = 40;
+const SPINE_W = 56;
+
 const styles = StyleSheet.create({
   safe: {flex: 1, backgroundColor: colors.bg},
-  header: {paddingHorizontal: space.xl, paddingTop: space.lg, paddingBottom: space.md},
-  subtitle: {color: colors.gold, fontSize: font.small, letterSpacing: 2, fontWeight: '600'},
+  header: {paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.md},
+  kicker: {color: colors.accent, fontSize: font.small, letterSpacing: 2, fontWeight: '700'},
   title: {color: colors.text, fontSize: font.title, fontWeight: '700', marginTop: 4},
-  list: {paddingHorizontal: space.lg, paddingBottom: space.xxl},
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: radius.lg,
-    padding: space.lg,
-    marginBottom: space.md,
+  rankCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    backgroundColor: colors.bgElevated,
+    borderRadius: radius.md,
+    padding: space.md,
+    marginTop: space.md,
     borderWidth: 1,
     borderColor: colors.border,
   },
-  cardHeaderRow: {flexDirection: 'row', justifyContent: 'space-between', marginBottom: space.sm},
-  diff: {color: colors.gold, fontSize: font.tiny, letterSpacing: 1.5, fontWeight: '600'},
+  rankName: {color: colors.text, fontSize: font.small, fontWeight: '700', letterSpacing: 0.5},
+  progressTrack: {
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: colors.border,
+    marginTop: 6,
+    overflow: 'hidden',
+  },
+  progressFill: {height: 5, borderRadius: 3, backgroundColor: colors.gold},
+  progressTxt: {color: colors.gold, fontSize: font.small, fontWeight: '700'},
+
+  scroll: {paddingHorizontal: space.lg, paddingBottom: space.xxl, paddingTop: space.sm},
+
+  tier: {marginBottom: space.lg},
+  tierHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    marginBottom: space.md,
+    marginTop: space.md,
+  },
+  levelChip: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  levelChipLocked: {backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border},
+  levelChipTxt: {color: '#fff', fontSize: font.subheading, fontWeight: '800'},
+  tierLabel: {color: colors.textMuted, fontSize: font.tiny, letterSpacing: 2, fontWeight: '700'},
+  tierName: {color: colors.gold, fontSize: font.subheading, fontWeight: '800', letterSpacing: 1},
+  tierProgress: {color: colors.textMuted, fontSize: font.small, fontWeight: '700'},
+
+  nodeRow: {flexDirection: 'row', alignItems: 'stretch'},
+  spine: {width: SPINE_W, alignItems: 'center', justifyContent: 'center'},
+  threadTop: {
+    position: 'absolute',
+    top: 0,
+    height: '50%',
+    width: 0,
+    borderLeftWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: colors.goldDim,
+  },
+  threadBottom: {
+    position: 'absolute',
+    bottom: 0,
+    height: '50%',
+    width: 0,
+    borderLeftWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: colors.goldDim,
+  },
+  pin: {
+    width: PIN,
+    height: PIN,
+    borderRadius: PIN / 2,
+    backgroundColor: colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: colors.bg,
+  },
+  pinSolved: {backgroundColor: colors.gold},
+  pinLocked: {backgroundColor: colors.card, borderColor: colors.border},
+  pinTxt: {color: '#fff', fontSize: font.subheading, fontWeight: '800'},
+
+  card: {
+    flex: 1,
+    backgroundColor: colors.card,
+    borderRadius: radius.lg,
+    padding: space.lg,
+    marginVertical: space.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  cardSolved: {borderColor: colors.goldDim, borderLeftWidth: 3, borderLeftColor: colors.gold},
+  cardLocked: {opacity: 0.55, backgroundColor: colors.bgElevated},
+  cardTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: space.sm,
+  },
   cardTitle: {color: colors.text, fontSize: font.heading, fontWeight: '700', marginBottom: 4},
   cardMeta: {color: colors.textMuted, fontSize: font.small, marginBottom: space.sm},
-  cardSyn: {color: colors.text, fontSize: font.body, lineHeight: 21, opacity: 0.85},
-  cta: {marginTop: space.md, alignSelf: 'flex-start'},
-  ctaTxt: {color: colors.accent, fontSize: font.small, fontWeight: '700', letterSpacing: 1},
+  cardSyn: {color: colors.text, fontSize: font.small, lineHeight: 20, opacity: 0.85},
+  cardLockedMeta: {color: colors.textDim, fontSize: font.small, fontStyle: 'italic'},
+  cta: {color: colors.accent, fontSize: font.small, fontWeight: '700', letterSpacing: 1, marginTop: space.md},
+  solvedTag: {color: colors.gold, fontSize: font.tiny, fontWeight: '800', letterSpacing: 1},
+  dim: {color: colors.textDim},
 });

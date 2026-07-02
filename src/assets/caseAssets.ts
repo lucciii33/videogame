@@ -36,6 +36,22 @@ export const caseVisuals: Record<string, CaseVisuals> = {
       'cabina-luces': require('../../assets/cases/teatro-luna/scenes/cabina-luces.png'),
     },
   },
+  'monte-aral': {
+    victimPortrait: require('../../assets/cases/monte-aral/portraits/augusto-belmonte.png'),
+    suspectPortraits: {
+      nadia: require('../../assets/cases/monte-aral/portraits/nadia-ferran.png'),
+      quiroga: require('../../assets/cases/monte-aral/portraits/homero-quiroga.png'),
+      beatriz: require('../../assets/cases/monte-aral/portraits/beatriz-salas.png'),
+      tomas: require('../../assets/cases/monte-aral/portraits/tomas-bran.png'),
+    },
+    sceneImages: {
+      cupula: require('../../assets/cases/monte-aral/scenes/cupula.png'),
+      'sala-control': require('../../assets/cases/monte-aral/scenes/sala-control.png'),
+      despacho: require('../../assets/cases/monte-aral/scenes/despacho.png'),
+      dormitorios: require('../../assets/cases/monte-aral/scenes/dormitorios.png'),
+      'sala-generador': require('../../assets/cases/monte-aral/scenes/sala-generador.png'),
+    },
+  },
 };
 
 export function getCaseVisuals(caseId?: string) {
