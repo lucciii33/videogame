@@ -39,7 +39,7 @@ export default function OnboardingScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} testID="onboarding-screen">
       <View style={styles.wrap}>
         <View style={styles.dots}>
           {slides.map((_, i) => (
@@ -49,11 +49,16 @@ export default function OnboardingScreen() {
 
         <View style={styles.body}>
           <Text style={styles.kicker}>{slide.kicker}</Text>
-          <Text style={styles.title}>{slide.title}</Text>
+          <Text style={styles.title} testID="onboarding-title">
+            {slide.title}
+          </Text>
           <Text style={styles.copy}>{slide.body}</Text>
         </View>
 
-        <TouchableOpacity style={styles.primaryBtn} onPress={onNext}>
+        <TouchableOpacity
+          style={styles.primaryBtn}
+          onPress={onNext}
+          testID="onboarding-cta">
           <Text style={styles.primaryTxt}>{isLast ? 'EMPEZAR' : 'SIGUIENTE'}</Text>
         </TouchableOpacity>
       </View>

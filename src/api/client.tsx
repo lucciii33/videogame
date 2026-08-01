@@ -20,4 +20,23 @@ export function setAuthToken(token: string | null) {
   }
 }
 
+// Si el token guardado ya no vale (expirado, o firmado con otro JWT_SECRET),
+// el backend responde 401. Sin esto la app queda atrapada: reintenta con el
+// mismo token muerto en cada pantalla y nunca vuelve al login.
+let onUnauthorized: (() => void) | null = null;
+
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  onUnauthorized = handler;
+}
+
+client.interceptors.response.use(
+  res => res,
+  error => {
+    if (error?.response?.status === 401) {
+      onUnauthorized?.();
+    }
+    return Promise.reject(error);
+  },
+);
+
 export default client;

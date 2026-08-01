@@ -1,0 +1,24 @@
+appId: org.reactjs.native.example.NativeApp
+---
+- launchApp:
+    clearState: true
+
+- assertVisible:
+    id: "onboarding-screen"
+
+- tapOn:
+    id: "onboarding-cta"
+
+- tapOn:
+    id: "onboarding-cta"
+
+- tapOn:
+    id: "onboarding-cta"
+
+- assertVisible: "EMPEZAR"
+
+- tapOn:
+    id: "onboarding-cta"
+
+- assertVisible:
+    id: "auth-screen"

@@ -50,7 +50,7 @@ export default function AuthScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} testID="auth-screen">
       <KeyboardAvoidingView
         style={{flex: 1}}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -64,14 +64,16 @@ export default function AuthScreen() {
           <View style={styles.switcher}>
             <TouchableOpacity
               style={[styles.switchBtn, mode === 'login' && styles.switchActive]}
-              onPress={() => setMode('login')}>
+              onPress={() => setMode('login')}
+              testID="auth-tab-login">
               <Text style={[styles.switchTxt, mode === 'login' && styles.switchTxtActive]}>
                 Login
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.switchBtn, mode === 'register' && styles.switchActive]}
-              onPress={() => setMode('register')}>
+              onPress={() => setMode('register')}
+              testID="auth-tab-register">
               <Text style={[styles.switchTxt, mode === 'register' && styles.switchTxtActive]}>
                 Crear cuenta
               </Text>
@@ -86,6 +88,7 @@ export default function AuthScreen() {
               placeholder="Nombre"
               placeholderTextColor={colors.textDim}
               autoCapitalize="words"
+              testID="auth-input-firstname"
             />
           )}
           <TextInput
@@ -96,6 +99,7 @@ export default function AuthScreen() {
             placeholderTextColor={colors.textDim}
             autoCapitalize="none"
             keyboardType="email-address"
+            testID="auth-input-email"
           />
           <TextInput
             style={styles.input}
@@ -104,9 +108,14 @@ export default function AuthScreen() {
             placeholder="Password"
             placeholderTextColor={colors.textDim}
             secureTextEntry
+            testID="auth-input-password"
           />
 
-          <TouchableOpacity style={styles.primaryBtn} onPress={submit} disabled={busy}>
+          <TouchableOpacity
+            style={styles.primaryBtn}
+            onPress={submit}
+            disabled={busy}
+            testID="auth-submit">
             {busy ? (
               <ActivityIndicator color="#fff" />
             ) : (

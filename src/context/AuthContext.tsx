@@ -8,7 +8,7 @@ import React, {
   useState,
 } from 'react';
 import {authService, AuthUser, AuthPayload} from '../api/authService';
-import {setAuthToken} from '../api/client';
+import {setAuthToken, setUnauthorizedHandler} from '../api/client';
 
 const TOKEN_KEY = 'detective.auth.token';
 const USER_KEY = 'detective.auth.user';
@@ -89,6 +89,15 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
       AsyncStorage.removeItem(USER_KEY),
     ]);
   }, []);
+
+  // Un 401 en cualquier request significa que el token guardado ya no sirve:
+  // cerramos sesión para que el navigator devuelva al usuario al login.
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      logout();
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [logout]);
 
   const completeOnboarding = useCallback(async () => {
     setOnboardingSeen(true);

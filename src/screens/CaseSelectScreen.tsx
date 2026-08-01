@@ -67,7 +67,7 @@ export default function CaseSelectScreen({navigation}: any) {
   const board: Board = buildBoard(cases, solved);
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={['top']} testID="case-select-screen">
       <View style={styles.header}>
         <Text style={styles.kicker}>ARCHIVO CRIMINAL</Text>
         <Text style={styles.title}>Expedientes</Text>
@@ -203,7 +203,9 @@ function NodeRow({
         ]}
         activeOpacity={node.locked ? 1 : 0.85}
         disabled={starting}
-        onPress={() => onSelect(node)}>
+        onPress={() => onSelect(node)}
+        testID={`case-card-${node.index}`}
+        accessibilityState={{disabled: node.locked}}>
         <View style={styles.cardTopRow}>
           <Stars count={node.stars} dim={node.locked} />
           {node.solved && (
