@@ -1,9 +1,16 @@
 import axios from 'axios';
 import {API_BASE_URL} from './config';
+import {deviceLanguage} from '../i18n/deviceLanguage';
 
+// El idioma viaja como cabecera en TODAS las peticiones en vez de añadir un
+// parámetro a cada llamada: el backend ya lee Accept-Language como último
+// recurso, así que casos, sesión e interrogatorios quedan cubiertos de una vez.
 const client = axios.create({
   baseURL: API_BASE_URL,
-  headers: {'Content-Type': 'application/json'},
+  headers: {
+    'Content-Type': 'application/json',
+    'Accept-Language': deviceLanguage,
+  },
   timeout: 60000,
 });
 
