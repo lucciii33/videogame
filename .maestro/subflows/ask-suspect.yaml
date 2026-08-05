@@ -1,0 +1,42 @@
+appId: org.reactjs.native.example.NativeApp
+env:
+  QUESTION: "¿Dónde estabas la noche del crimen?"
+  AI_TURN: "1"
+---
+# Manda UNA pregunta al sospechoso y espera la respuesta de la IA.
+#
+# AI_TURN es el índice de la burbuja de respuesta esperada: los turnos se
+# apilan user/assistant, así que la 1ª respuesta es turn-1, la 2ª es turn-3,
+# la 3ª es turn-5. Asertamos contra el testID y NUNCA contra el texto: lo que
+# contesta el sospechoso cambia en cada corrida y cualquier assert sobre la
+# prosa sería flaky por diseño.
+- assertVisible:
+    id: "interrogation-screen"
+
+- tapOn:
+    id: "interrogation-input"
+- inputText: ${QUESTION}
+- hideKeyboard
+
+# El botón solo se habilita con texto: si esto falla, se rompió la validación.
+- assertVisible:
+    id: "interrogation-send"
+    enabled: true
+- tapOn:
+    id: "interrogation-send"
+
+# La burbuja del usuario es optimista: se pinta antes de que conteste la IA.
+- evalScript: ${output.userTurn = Number(AI_TURN) - 1}
+- assertVisible:
+    id: "turn-${output.userTurn}-user"
+
+# Timeout generoso: es una llamada a un LLM, no un GET.
+- extendedWaitUntil:
+    visible:
+      id: "turn-${AI_TURN}-assistant"
+    timeout: 60000
+
+# El composer vuelve a quedar usable: sin esto, un spinner colgado pasa desapercibido.
+- assertVisible:
+    id: "interrogation-input"
+    enabled: true

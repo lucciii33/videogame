@@ -70,9 +70,11 @@ export default function AccusationScreen({navigation}: any) {
 
   if (result) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView style={styles.safe} testID="verdict-screen">
         <ScrollView contentContainerStyle={styles.scroll}>
-          <Text style={[styles.outcome, result.correct ? styles.win : styles.lose]}>
+          <Text
+            testID={result.correct ? 'verdict-win' : 'verdict-lose'}
+            style={[styles.outcome, result.correct ? styles.win : styles.lose]}>
             {result.correct ? 'CASO RESUELTO' : 'TE EQUIVOCASTE'}
           </Text>
           <Text style={styles.accusedLine}>
@@ -81,7 +83,7 @@ export default function AccusationScreen({navigation}: any) {
               : `Acusaste a ${result.accusedSuspect.name}, pero el asesino era ${result.killer.name}.`}
           </Text>
 
-          <View style={styles.solBox}>
+          <View style={styles.solBox} testID="verdict-solution">
             <Text style={styles.solLabel}>SOLUCIÓN</Text>
             <Text style={styles.solSummary}>{result.solution.summary}</Text>
             <Text style={styles.solHeader}>Motivo</Text>
@@ -93,6 +95,7 @@ export default function AccusationScreen({navigation}: any) {
           </View>
 
           <TouchableOpacity
+            testID="verdict-back"
             style={styles.backBtn}
             onPress={() => {
               reset();
@@ -106,9 +109,12 @@ export default function AccusationScreen({navigation}: any) {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} testID="accusation-screen">
       <ScrollView contentContainerStyle={styles.scroll}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={{marginBottom: space.md}}>
+        <TouchableOpacity
+          testID="accusation-back"
+          onPress={() => navigation.goBack()}
+          style={{marginBottom: space.md}}>
           <Text style={styles.backLink}>← Hub</Text>
         </TouchableOpacity>
         <Text style={styles.kicker}>ACUSACIÓN FORMAL</Text>
@@ -127,9 +133,10 @@ export default function AccusationScreen({navigation}: any) {
           )}
         </View>
 
-        {session.case.suspects.map(s => (
+        {session.case.suspects.map((s, i) => (
           <TouchableOpacity
             key={s.id}
+            testID={`accuse-suspect-${i}`}
             style={[styles.suspectRow, selected === s.id && styles.suspectRowSel]}
             onPress={() => setSelected(s.id)}>
             <View style={{flex: 1}}>
@@ -148,6 +155,7 @@ export default function AccusationScreen({navigation}: any) {
             styles.confirmBtn,
             (!selected || submitting || !canAccuse) && styles.confirmDisabled,
           ]}
+          testID="accuse-confirm"
           disabled={!selected || submitting || !canAccuse}
           onPress={confirmAndAccuse}>
           <Text style={styles.confirmTxt}>

@@ -1,0 +1,123 @@
+appId: org.reactjs.native.example.NativeApp
+tags:
+  - regression
+  - case
+---
+# La acusación: el candado por evidencia y el veredicto.
+#
+# La regla de negocio más cara del juego es "una sola oportunidad, y solo con
+# evidencia suficiente". Este flow prueba primero que el candado aguanta, y
+# después junta pistas explorando escenas (que es el camino determinista: no
+# depende de que la IA decida soltar algo) hasta poder acusar.
+- runScript: ../scripts/check-backend.js
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/skip-onboarding.yaml
+- runFlow: ../subflows/register-detective.yaml
+- runFlow: ../subflows/open-case.yaml
+
+# --- 1. Con cero pistas, el candado ------------------------------------------
+- assertVisible:
+    id: "accuse-btn"
+    enabled: false
+- tapOn:
+    id: "accuse-btn"
+# El tap no hace nada: seguimos en el hub, no se abrió la acusación.
+- assertVisible:
+    id: "case-hub-screen"
+- assertNotVisible:
+    id: "accusation-screen"
+
+# --- 2. Reunir evidencia inspeccionando todo lo inspeccionable ---------------
+# Los índices que no existan en este caso se saltan con optional: true, así el
+# flow sigue sirviendo si el backend agrega o quita escenas y objetos.
+- evalScript: ${output.scene = 0}
+- repeat:
+    times: 4
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "scene-card-${output.scene}"
+          commands:
+            - tapOn:
+                id: "scene-card-${output.scene}"
+            - extendedWaitUntil:
+                visible:
+                  id: "scene-screen"
+                timeout: 30000
+
+            - evalScript: ${output.obj = 0}
+            - repeat:
+                times: 8
+                commands:
+                  - runFlow:
+                      when:
+                        visible:
+                          id: "object-${output.obj}"
+                      commands:
+                        - tapOn:
+                            id: "object-${output.obj}"
+                        - extendedWaitUntil:
+                            visible:
+                              id: "observation-${output.obj}"
+                            timeout: 30000
+                  - evalScript: ${output.obj = output.obj + 1}
+
+            - tapOn:
+                id: "scene-back"
+            - assertVisible:
+                id: "case-hub-screen"
+      - evalScript: ${output.scene = output.scene + 1}
+
+# --- 3. Si ya hay evidencia, acusar ------------------------------------------
+- runFlow:
+    when:
+      visible:
+        id: "accuse-btn"
+        enabled: true
+    commands:
+      - assertVisible:
+          id: "evidence-hint"
+          text: ".*Ya puedes presentar una acusación formal.*"
+      - tapOn:
+          id: "accuse-btn"
+      - assertVisible:
+          id: "accusation-screen"
+
+      # Sin seleccionar sospechoso no se puede confirmar.
+      - assertVisible:
+          id: "accuse-confirm"
+          enabled: false
+      - tapOn:
+          id: "accuse-suspect-0"
+      - assertVisible:
+          id: "accuse-confirm"
+          enabled: true
+
+      # Doble confirmación: cancelar NO debe acusar.
+      - tapOn:
+          id: "accuse-confirm"
+      - assertVisible: "¿Acusación final?"
+      - tapOn: "Cancelar"
+      - assertVisible:
+          id: "accusation-screen"
+      - assertNotVisible:
+          id: "verdict-screen"
+
+      # Ahora sí, acusación en firme.
+      - tapOn:
+          id: "accuse-confirm"
+      - tapOn: "Acusar"
+      - extendedWaitUntil:
+          visible:
+            id: "verdict-screen"
+          timeout: 30000
+      - assertVisible:
+          id: "verdict-solution"
+
+      # Se vuelve al mapa de casos con la partida cerrada.
+      - tapOn:
+          id: "verdict-back"
+      - assertVisible:
+          id: "case-select-screen"

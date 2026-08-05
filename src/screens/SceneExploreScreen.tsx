@@ -49,7 +49,7 @@ export default function SceneExploreScreen({route, navigation}: any) {
 
   if (!scene) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView style={styles.safe} testID="scene-loading">
         <ActivityIndicator color={colors.gold} style={{marginTop: 40}} />
       </SafeAreaView>
     );
@@ -58,9 +58,12 @@ export default function SceneExploreScreen({route, navigation}: any) {
   const sceneImage = getCaseVisuals(session?.case.id)?.sceneImages[sceneId];
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} testID="scene-screen">
       <ScrollView contentContainerStyle={styles.scroll}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={{marginBottom: space.md}}>
+        <TouchableOpacity
+          testID="scene-back"
+          onPress={() => navigation.goBack()}
+          style={{marginBottom: space.md}}>
           <Text style={styles.backLink}>← Hub</Text>
         </TouchableOpacity>
         <Text style={styles.kicker}>ESCENA</Text>
@@ -76,12 +79,13 @@ export default function SceneExploreScreen({route, navigation}: any) {
         </View>
 
         <Text style={styles.sectionTitle}>INSPECCIONAR</Text>
-        {scene.objects.map(o => {
+        {scene.objects.map((o, i) => {
           const obs = observations[o.id];
           const newClueTitle = revealedHere[o.id];
           return (
             <View key={o.id} style={styles.objCard}>
               <TouchableOpacity
+                testID={`object-${i}`}
                 style={styles.objHeader}
                 disabled={!!obs}
                 onPress={() => onObject(o.id)}>
@@ -92,10 +96,12 @@ export default function SceneExploreScreen({route, navigation}: any) {
                 {busy === o.id && <ActivityIndicator color={colors.gold} size="small" />}
               </TouchableOpacity>
               {obs && (
-                <View style={styles.obsBox}>
+                <View style={styles.obsBox} testID={`observation-${i}`}>
                   <Text style={styles.obsText}>{obs}</Text>
                   {newClueTitle && (
-                    <Text style={styles.newClue}>🔍 Nueva pista: {newClueTitle}</Text>
+                    <Text style={styles.newClue} testID={`scene-clue-${i}`}>
+                      🔍 Nueva pista: {newClueTitle}
+                    </Text>
                   )}
                 </View>
               )}

@@ -70,16 +70,16 @@ export default function InterrogationScreen({route, navigation}: any) {
 
   if (!suspect) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView style={styles.safe} testID="interrogation-notfound">
         <Text style={styles.dim}>Sospechoso no encontrado</Text>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={['top']} testID="interrogation-screen">
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
+        <TouchableOpacity testID="interrogation-back" onPress={() => navigation.goBack()}>
           <Text style={styles.backLink}>← Hub</Text>
         </TouchableOpacity>
         <View style={{flex: 1, alignItems: 'center'}}>
@@ -91,7 +91,7 @@ export default function InterrogationScreen({route, navigation}: any) {
       </View>
 
       {revealBanner && (
-        <View style={styles.banner}>
+        <View style={styles.banner} testID="clue-banner">
           <Text style={styles.bannerTxt}>🔍 {revealBanner}</Text>
         </View>
       )}
@@ -121,8 +121,9 @@ export default function InterrogationScreen({route, navigation}: any) {
               <Text style={styles.alibiBio}>{suspect.shortBio}</Text>
             </View>
           }
-          renderItem={({item}) => (
+          renderItem={({item, index}) => (
             <View
+              testID={`turn-${index}-${item.role}`}
               style={[
                 styles.bubble,
                 item.role === 'user' ? styles.bubbleUser : styles.bubbleSuspect,
@@ -136,7 +137,7 @@ export default function InterrogationScreen({route, navigation}: any) {
               </Text>
               <Text style={styles.bubbleText}>{item.content}</Text>
               {item.revealedClueIds && item.revealedClueIds.length > 0 && (
-                <Text style={styles.revealTag}>
+                <Text style={styles.revealTag} testID={`reveal-tag-${index}`}>
                   🔍 reveló: {item.revealedClueIds.join(', ')}
                 </Text>
               )}
@@ -147,6 +148,7 @@ export default function InterrogationScreen({route, navigation}: any) {
 
         <View style={styles.composer}>
           <TextInput
+            testID="interrogation-input"
             style={styles.input}
             value={input}
             onChangeText={setInput}
@@ -156,11 +158,12 @@ export default function InterrogationScreen({route, navigation}: any) {
             editable={!sending}
           />
           <TouchableOpacity
+            testID="interrogation-send"
             style={[styles.sendBtn, (!input.trim() || sending) && styles.sendDisabled]}
             onPress={onSend}
             disabled={!input.trim() || sending}>
             {sending ? (
-              <ActivityIndicator color="#fff" size="small" />
+              <ActivityIndicator color="#fff" size="small" testID="interrogation-spinner" />
             ) : (
               <Text style={styles.sendTxt}>→</Text>
             )}

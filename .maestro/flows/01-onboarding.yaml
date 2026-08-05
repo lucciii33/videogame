@@ -1,4 +1,6 @@
 appId: org.reactjs.native.example.NativeApp
+tags:
+  - smoke
 ---
 - launchApp:
     clearState: true

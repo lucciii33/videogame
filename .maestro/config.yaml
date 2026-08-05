@@ -1,0 +1,10 @@
+# Configuración del workspace de Maestro.
+# Solo se ejecutan los archivos de flows/: los de subflows/ son piezas
+# reutilizables que se invocan con runFlow y no deben correr sueltas.
+flows:
+  - "flows/*.yaml"
+
+executionOrder:
+  # Si un flow falla, los demás igual corren: en CI querés ver TODO lo que está
+  # roto en una sola corrida, no descubrirlo de a uno por push.
+  continueOnFailure: true

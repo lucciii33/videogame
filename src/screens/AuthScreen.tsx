@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -11,12 +11,12 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {useAuth} from '../context/AuthContext';
-import {colors, font, radius, space} from '../theme';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '../context/AuthContext';
+import { colors, font, radius, space } from '../theme';
 
 export default function AuthScreen() {
-  const {login, register} = useAuth();
+  const { login, register } = useAuth();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [firstName, setFirstName] = useState('');
   const [email, setEmail] = useState('');
@@ -26,7 +26,11 @@ export default function AuthScreen() {
   const isRegister = mode === 'register';
 
   const submit = async () => {
-    if (!email.trim() || !password.trim() || (isRegister && !firstName.trim())) {
+    if (
+      !email.trim() ||
+      !password.trim() ||
+      (isRegister && !firstName.trim())
+    ) {
       Alert.alert('Faltan datos', 'Completa los campos para continuar.');
       return;
     }
@@ -40,7 +44,7 @@ export default function AuthScreen() {
           lastName: 'Detective',
         });
       } else {
-        await login({email: email.trim(), password});
+        await login({ email: email.trim(), password });
       }
     } catch (e: any) {
       Alert.alert('No se pudo entrar', e?.message || 'Revisa tus datos.');
@@ -52,8 +56,9 @@ export default function AuthScreen() {
   return (
     <SafeAreaView style={styles.safe} testID="auth-screen">
       <KeyboardAvoidingView
-        style={{flex: 1}}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
         <ScrollView contentContainerStyle={styles.scroll}>
           <Text style={styles.kicker}>ARCHIVO PRIVADO</Text>
           <Text style={styles.title}>Entra como detective</Text>
@@ -63,18 +68,36 @@ export default function AuthScreen() {
 
           <View style={styles.switcher}>
             <TouchableOpacity
-              style={[styles.switchBtn, mode === 'login' && styles.switchActive]}
+              style={[
+                styles.switchBtn,
+                mode === 'login' && styles.switchActive,
+              ]}
               onPress={() => setMode('login')}
-              testID="auth-tab-login">
-              <Text style={[styles.switchTxt, mode === 'login' && styles.switchTxtActive]}>
+              testID="auth-tab-login"
+            >
+              <Text
+                style={[
+                  styles.switchTxt,
+                  mode === 'login' && styles.switchTxtActive,
+                ]}
+              >
                 Login
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.switchBtn, mode === 'register' && styles.switchActive]}
+              style={[
+                styles.switchBtn,
+                mode === 'register' && styles.switchActive,
+              ]}
               onPress={() => setMode('register')}
-              testID="auth-tab-register">
-              <Text style={[styles.switchTxt, mode === 'register' && styles.switchTxtActive]}>
+              testID="auth-tab-register"
+            >
+              <Text
+                style={[
+                  styles.switchTxt,
+                  mode === 'register' && styles.switchTxtActive,
+                ]}
+              >
                 Crear cuenta
               </Text>
             </TouchableOpacity>
@@ -115,11 +138,14 @@ export default function AuthScreen() {
             style={styles.primaryBtn}
             onPress={submit}
             disabled={busy}
-            testID="auth-submit">
+            testID={'auth-submit'}
+          >
             {busy ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text style={styles.primaryTxt}>{isRegister ? 'CREAR CUENTA' : 'ENTRAR'}</Text>
+              <Text style={styles.primaryTxt}>
+                {isRegister ? 'CREAR CUENTA' : 'ENTRAR'}
+              </Text>
             )}
           </TouchableOpacity>
         </ScrollView>
@@ -129,11 +155,26 @@ export default function AuthScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: {flex: 1, backgroundColor: colors.bg},
-  scroll: {flexGrow: 1, justifyContent: 'center', padding: space.xl},
-  kicker: {color: colors.accent, fontSize: font.small, letterSpacing: 2, fontWeight: '800'},
-  title: {color: colors.text, fontSize: 32, fontWeight: '800', marginTop: space.sm},
-  copy: {color: colors.textMuted, fontSize: font.body, lineHeight: 22, marginTop: space.sm},
+  safe: { flex: 1, backgroundColor: colors.bg },
+  scroll: { flexGrow: 1, justifyContent: 'center', padding: space.xl },
+  kicker: {
+    color: colors.accent,
+    fontSize: font.small,
+    letterSpacing: 2,
+    fontWeight: '800',
+  },
+  title: {
+    color: colors.text,
+    fontSize: 32,
+    fontWeight: '800',
+    marginTop: space.sm,
+  },
+  copy: {
+    color: colors.textMuted,
+    fontSize: font.body,
+    lineHeight: 22,
+    marginTop: space.sm,
+  },
   switcher: {
     flexDirection: 'row',
     backgroundColor: colors.card,
@@ -142,10 +183,15 @@ const styles = StyleSheet.create({
     marginTop: space.xl,
     marginBottom: space.md,
   },
-  switchBtn: {flex: 1, paddingVertical: space.sm, alignItems: 'center', borderRadius: radius.sm},
-  switchActive: {backgroundColor: colors.bgElevated},
-  switchTxt: {color: colors.textMuted, fontWeight: '700'},
-  switchTxtActive: {color: colors.gold},
+  switchBtn: {
+    flex: 1,
+    paddingVertical: space.sm,
+    alignItems: 'center',
+    borderRadius: radius.sm,
+  },
+  switchActive: { backgroundColor: colors.bgElevated },
+  switchTxt: { color: colors.textMuted, fontWeight: '700' },
+  switchTxtActive: { color: colors.gold },
   input: {
     backgroundColor: colors.card,
     borderRadius: radius.md,
@@ -164,5 +210,5 @@ const styles = StyleSheet.create({
     marginTop: space.lg,
     minHeight: 54,
   },
-  primaryTxt: {color: '#fff', fontWeight: '800', letterSpacing: 1.5},
+  primaryTxt: { color: '#fff', fontWeight: '800', letterSpacing: 1.5 },
 });

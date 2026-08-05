@@ -1,0 +1,24 @@
+appId: org.reactjs.native.example.NativeApp
+---
+# Pasa los 4 slides del onboarding y deja la app en la pantalla de login.
+#
+# OJO con `runFlow: when:`: NO espera. Evalúa la jerarquía en ese instante y
+# sigue de largo. Después de `clearState` la app tarda unos segundos en bootear
+# y bajar el bundle de Metro, así que una condición evaluada ahí da falso contra
+# una pantalla en blanco y se saltea todo el bloque en silencio.
+# Por eso acá se espera explícitamente en vez de condicionar.
+- extendedWaitUntil:
+    visible:
+      id: 'onboarding-screen'
+    timeout: 60000
+
+- repeat:
+    times: 4
+    commands:
+      - tapOn:
+          id: 'onboarding-cta'
+
+- extendedWaitUntil:
+    visible:
+      id: 'auth-screen'
+    timeout: 30000

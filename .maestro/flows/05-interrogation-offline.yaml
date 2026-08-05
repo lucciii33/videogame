@@ -1,0 +1,53 @@
+appId: org.reactjs.native.example.NativeApp
+tags:
+  - regression
+  - android
+---
+# Qué pasa cuando la IA no responde (backend caído / sin red).
+# setAirplaneMode es solo Android; en iOS este flow hay que correrlo bajando
+# el backend a mano antes de lanzarlo.
+#
+# Lo que se protege acá es el rollback de InterrogationScreen: si falla el
+# envío, el turno optimista se borra y el texto vuelve al input. Es lógica
+# fácil de romper en un refactor y el usuario perdería lo que escribió.
+- runScript: ../scripts/check-backend.js
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/skip-onboarding.yaml
+- runFlow: ../subflows/register-detective.yaml
+- runFlow: ../subflows/open-case.yaml
+
+- tapOn:
+    id: "suspect-row-0"
+
+- setAirplaneMode: enabled
+
+- tapOn:
+    id: "interrogation-input"
+- inputText: "¿Reconoces este pañuelo?"
+- hideKeyboard
+- tapOn:
+    id: "interrogation-send"
+
+- extendedWaitUntil:
+    visible: "Error"
+    timeout: 30000
+- tapOn: "OK"
+
+# El turno optimista se revirtió: no quedó una pregunta huérfana en el chat.
+- assertNotVisible:
+    id: "turn-0-user"
+# Y el texto volvió al composer, listo para reintentar.
+- assertVisible:
+    id: "interrogation-input"
+    text: "¿Reconoces este pañuelo?"
+
+- setAirplaneMode: disabled
+
+# Con red de vuelta, el mismo texto se envía y ahora sí contesta.
+- tapOn:
+    id: "interrogation-send"
+- extendedWaitUntil:
+    visible:
+      id: "turn-1-assistant"
+    timeout: 60000

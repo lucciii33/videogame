@@ -16,7 +16,7 @@ export default function CaseHubScreen({navigation}: any) {
   const {session, reset} = useGame();
   if (!session) {
     return (
-      <SafeAreaView style={styles.safe}>
+      <SafeAreaView style={styles.safe} testID="case-hub-empty">
         <Text style={styles.dim}>No hay caso activo.</Text>
       </SafeAreaView>
     );
@@ -32,10 +32,11 @@ export default function CaseHubScreen({navigation}: any) {
   const canAccuse = session.status !== 'active' || evidence?.canAccuse === true;
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} testID="case-hub-screen">
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.topBar}>
           <TouchableOpacity
+            testID="case-hub-back"
             onPress={() => {
               reset();
               navigation.replace('CaseSelect');
@@ -87,10 +88,11 @@ export default function CaseHubScreen({navigation}: any) {
         </View>
 
         <Text style={styles.sectionTitle}>SOSPECHOSOS ({c.suspects.length})</Text>
-        {c.suspects.map(s => (
+        {c.suspects.map((s, i) => (
           <TouchableOpacity
             key={s.id}
             style={styles.row}
+            testID={`suspect-row-${i}`}
             onPress={() =>
               navigation.navigate('Interrogation', {suspectId: s.id})
             }>
@@ -114,10 +116,11 @@ export default function CaseHubScreen({navigation}: any) {
         ))}
 
         <Text style={styles.sectionTitle}>ESCENAS ({c.scenes.length})</Text>
-        {c.scenes.map(sc => (
+        {c.scenes.map((sc, i) => (
           <TouchableOpacity
             key={sc.id}
             style={styles.sceneCard}
+            testID={`scene-card-${i}`}
             onPress={() => navigation.navigate('SceneExplore', {sceneId: sc.id})}>
             {visuals?.sceneImages[sc.id] && (
               <View style={styles.sceneImageFrame}>
@@ -143,12 +146,12 @@ export default function CaseHubScreen({navigation}: any) {
           PISTAS ({discoveredClues.length})
         </Text>
         {discoveredClues.length === 0 ? (
-          <Text style={styles.dim}>
+          <Text style={styles.dim} testID="clues-empty">
             Aún no has descubierto ninguna pista. Interroga a los sospechosos e inspecciona las escenas.
           </Text>
         ) : (
-          discoveredClues.map(cl => (
-            <View key={cl.id} style={styles.clueCard}>
+          discoveredClues.map((cl, i) => (
+            <View key={cl.id} style={styles.clueCard} testID={`clue-card-${i}`}>
               <Text style={styles.clueTitle}>{cl.title}</Text>
               <Text style={styles.clueDesc}>{cl.description}</Text>
             </View>
@@ -158,7 +161,9 @@ export default function CaseHubScreen({navigation}: any) {
         <View style={styles.evidenceCard}>
           <View style={styles.evidenceTop}>
             <Text style={styles.evidenceLabel}>EVIDENCIA CLAVE</Text>
-            <Text style={styles.evidenceCount}>{evidenceLabel}</Text>
+            <Text style={styles.evidenceCount} testID="evidence-counter">
+              {evidenceLabel}
+            </Text>
           </View>
           <View style={styles.evidenceTrack}>
             <View
@@ -169,7 +174,7 @@ export default function CaseHubScreen({navigation}: any) {
               ]}
             />
           </View>
-          <Text style={styles.evidenceHint}>
+          <Text style={styles.evidenceHint} testID="evidence-hint">
             {canAccuse
               ? 'Ya puedes presentar una acusación formal.'
               : 'Reúne más pruebas clave antes de acusar.'}
@@ -181,6 +186,7 @@ export default function CaseHubScreen({navigation}: any) {
             styles.accuseBtn,
             !canAccuse && styles.accuseBtnWarn,
           ]}
+          testID="accuse-btn"
           disabled={!canAccuse}
           onPress={() => navigation.navigate('Accusation')}>
           <Text style={styles.accuseTxt}>

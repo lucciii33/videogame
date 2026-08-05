@@ -1,0 +1,91 @@
+appId: org.reactjs.native.example.NativeApp
+tags:
+  - regression
+  - case
+---
+# Recorrido completo de un caso: hub -> interrogatorio -> escena -> acusación.
+# Verifica el flujo y el estado del juego, no el contenido generado por la IA.
+- runScript: ../scripts/check-backend.js
+- launchApp:
+    clearState: true
+- runFlow: ../subflows/skip-onboarding.yaml
+- runFlow: ../subflows/register-detective.yaml
+- runFlow: ../subflows/open-case.yaml
+
+# --- Estado inicial: detective nuevo, cero pistas, acusación bloqueada -------
+- assertVisible:
+    id: "clues-empty"
+- assertVisible:
+    id: "evidence-hint"
+    text: ".*Reúne más pruebas clave.*"
+- assertVisible:
+    id: "accuse-btn"
+    enabled: false
+
+# --- Interrogatorio ---------------------------------------------------------
+- tapOn:
+    id: "suspect-row-0"
+- runFlow:
+    file: ../subflows/ask-suspect.yaml
+    env:
+      QUESTION: "¿Dónde estabas la noche del crimen?"
+      AI_TURN: "1"
+- runFlow:
+    file: ../subflows/ask-suspect.yaml
+    env:
+      QUESTION: "¿Qué relación tenías con la víctima?"
+      AI_TURN: "3"
+
+# Al volver y reentrar, el historial tiene que seguir ahí: lo sirve el backend
+# vía refreshSession, no el estado local del componente.
+- tapOn:
+    id: "interrogation-back"
+- assertVisible:
+    id: "case-hub-screen"
+- tapOn:
+    id: "suspect-row-0"
+- extendedWaitUntil:
+    visible:
+      id: "turn-3-assistant"
+    timeout: 20000
+- tapOn:
+    id: "interrogation-back"
+
+# --- Escena: inspeccionar objetos ------------------------------------------
+- tapOn:
+    id: "scene-card-0"
+- extendedWaitUntil:
+    visible:
+      id: "scene-screen"
+    timeout: 30000
+
+- tapOn:
+    id: "object-0"
+- extendedWaitUntil:
+    visible:
+      id: "observation-0"
+    timeout: 30000
+
+# Un objeto ya inspeccionado queda deshabilitado (no se puede farmear la pista).
+- assertVisible:
+    id: "object-0"
+    enabled: false
+
+- tapOn:
+    id: "object-1"
+- extendedWaitUntil:
+    visible:
+      id: "observation-1"
+    timeout: 30000
+- tapOn:
+    id: "scene-back"
+
+# --- El progreso se refleja en el hub ---------------------------------------
+- assertVisible:
+    id: "case-hub-screen"
+- assertVisible:
+    id: "clue-card-0"
+- assertNotVisible:
+    id: "clues-empty"
+- assertVisible:
+    id: "evidence-counter"

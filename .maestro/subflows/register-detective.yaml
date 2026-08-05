@@ -1,0 +1,56 @@
+appId: org.reactjs.native.example.NativeApp
+---
+# Crea una cuenta nueva en cada corrida. Un email único evita que el estado de
+# una corrida anterior (casos ya resueltos, sesiones abiertas) contamine el test:
+# el detective siempre arranca en el nivel 1 con cero progreso.
+- evalScript: ${output.email = 'qa+' + Date.now() + '@detective.test'}
+
+- assertVisible:
+    id: 'auth-screen'
+- tapOn:
+    id: 'auth-tab-register'
+
+# Entre el tap y el inputText hay que dejar que iOS termine de enfocar el campo.
+# Sin esa pausa el texto sale antes de que el foco esté puesto y se pierde: por
+# eso a veces entraba y a veces no, y el campo de password (secureTextEntry) es
+# el que más lo sufre porque iOS le monta su propio overlay encima.
+- tapOn:
+    id: 'auth-input-firstname'
+- waitForAnimationToEnd:
+    timeout: 3000
+- inputText: 'QA'
+
+- tapOn:
+    id: 'auth-input-email'
+- waitForAnimationToEnd:
+    timeout: 3000
+- inputText: ${output.email}
+
+- tapOn:
+    id: 'auth-input-password'
+- waitForAnimationToEnd:
+    timeout: 3000
+- inputText: 'TestDEDEDE1234!'
+
+# En iOS `hideKeyboard` avisa "Couldn't hide the keyboard" y lo cierra igual,
+# pero de forma asíncrona: el KeyboardAvoidingView reacomoda la pantalla DESPUÉS
+# de que Maestro ya leyó la jerarquía. El botón termina ~150pt más abajo de donde
+# estaba al resolverlo, así que el tap caía en el vacío entre los inputs y el
+# registro nunca se enviaba. Hay que esperar a que la pantalla se quede quieta
+# antes de resolver las coordenadas del botón.
+# `pressKey: Enter` pulsa la tecla return del teclado, que es lo que de verdad
+# hace blur en un TextInput de una línea en iOS. `hideKeyboard` usa una acción
+# de dismiss del sistema que RN no siempre honra: de ahí el "Couldn't hide the
+# keyboard", el foco que queda puesto y el layout corrido.
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 5000
+
+- tapOn:
+    id: 'auth-submit'
+
+# El registro pega contra el backend: dale aire antes de asumir que falló.
+- extendedWaitUntil:
+    visible:
+      id: 'case-select-screen'
+    timeout: 20000

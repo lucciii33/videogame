@@ -1,0 +1,25 @@
+appId: org.reactjs.native.example.NativeApp
+tags:
+  - smoke
+  - auth
+---
+# Registro + persistencia de sesión.
+- runScript: ../scripts/check-backend.js
+- launchApp:
+    clearState: true
+
+- runFlow: ../subflows/skip-onboarding.yaml
+- runFlow: ../subflows/register-detective.yaml
+
+# La sesión sobrevive a un reinicio: sin clearState no debe volver a pedir login
+# ni mostrar el onboarding otra vez.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "case-select-screen"
+    timeout: 20000
+- assertNotVisible:
+    id: "auth-screen"
+- assertNotVisible:
+    id: "onboarding-screen"

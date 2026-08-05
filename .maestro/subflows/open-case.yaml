@@ -1,0 +1,16 @@
+appId: org.reactjs.native.example.NativeApp
+env:
+  CASE_INDEX: "1"
+---
+# Abre un caso desde el mapa de niveles. CASE_INDEX es el número del nodo
+# (1 = primer caso, el único desbloqueado para un detective nuevo).
+- assertVisible:
+    id: "case-select-screen"
+- tapOn:
+    id: "case-card-${CASE_INDEX}"
+
+# startSession crea la partida en el backend; el hub no aparece hasta que responde.
+- extendedWaitUntil:
+    visible:
+      id: "case-hub-screen"
+    timeout: 30000
