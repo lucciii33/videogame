@@ -14,6 +14,7 @@ import {useGame} from '../context/GameContext';
 import {SceneFull} from '../api/gameService';
 import {getCaseVisuals} from '../assets/caseAssets';
 import {colors, font, radius, space} from '../theme';
+import {Skeleton, SkeletonGroup} from '../components/Loaders';
 
 export default function SceneExploreScreen({route, navigation}: any) {
   const {sceneId} = route.params;
@@ -50,7 +51,30 @@ export default function SceneExploreScreen({route, navigation}: any) {
   if (!scene) {
     return (
       <SafeAreaView style={styles.safe} testID="scene-loading">
-        <ActivityIndicator color={colors.gold} style={{marginTop: 40}} />
+        <SkeletonGroup>
+          <View style={styles.scroll}>
+            <TouchableOpacity onPress={() => navigation.goBack()} style={{marginBottom: space.md}}>
+              <Text style={styles.backLink}>← Hub</Text>
+            </TouchableOpacity>
+            <Text style={styles.kicker}>ESCENA</Text>
+            <Skeleton width="65%" height={26} style={{marginTop: 8}} />
+            <View style={styles.sceneImageFrame}>
+              <Skeleton height="100%" />
+            </View>
+            <View style={styles.descCard}>
+              <Text style={styles.cardLabel}>INFORME DE ESCENA</Text>
+              <Skeleton height={13} style={{marginBottom: 8}} />
+              <Skeleton height={13} style={{marginBottom: 8}} />
+              <Skeleton width="70%" height={13} />
+            </View>
+            <Text style={styles.sectionTitle}>INSPECCIONAR</Text>
+            {[0, 1, 2].map(i => (
+              <View key={i} style={[styles.objCard, styles.objHeader]}>
+                <Skeleton width={`${55 - i * 10}%`} height={15} />
+              </View>
+            ))}
+          </View>
+        </SkeletonGroup>
       </SafeAreaView>
     );
   }

@@ -1,6 +1,5 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {
-  ActivityIndicator,
   Alert,
   ScrollView,
   StyleSheet,
@@ -14,6 +13,7 @@ import {gameService, CaseSummary} from '../api/gameService';
 import {useGame} from '../context/GameContext';
 import {buildBoard, getSolvedCaseIds, Board, CaseNode, Tier} from '../game/levels';
 import {colors, font, radius, space} from '../theme';
+import {DetectiveLoader, Skeleton, SkeletonGroup} from '../components/Loaders';
 
 export default function CaseSelectScreen({navigation}: any) {
   const [cases, setCases] = useState<CaseSummary[]>([]);
@@ -81,7 +81,9 @@ export default function CaseSelectScreen({navigation}: any) {
             <Settings size={24} color={colors.textMuted} />
           </TouchableOpacity>
         </View>
-        {!loading && (
+        {loading ? (
+          <RankCardSkeleton />
+        ) : (
           <View style={styles.rankCard}>
             <Fingerprint size={22} color={colors.gold} />
             <View style={{flex: 1}}>
@@ -107,7 +109,7 @@ export default function CaseSelectScreen({navigation}: any) {
       </View>
 
       {loading ? (
-        <ActivityIndicator color={colors.gold} style={{marginTop: 48}} />
+        <CaseListSkeleton />
       ) : (
         <ScrollView contentContainerStyle={styles.scroll}>
           {board.tiers.map(tier => (
@@ -120,7 +122,59 @@ export default function CaseSelectScreen({navigation}: any) {
           ))}
         </ScrollView>
       )}
+
+      {starting && (
+        <View style={styles.overlay} testID="case-opening">
+          <DetectiveLoader label="ABRIENDO EXPEDIENTE…" />
+        </View>
+      )}
     </SafeAreaView>
+  );
+}
+
+function RankCardSkeleton() {
+  return (
+    <SkeletonGroup>
+      <View style={styles.rankCard}>
+        <Skeleton width={22} height={22} round />
+        <View style={{flex: 1, gap: 8}}>
+          <Skeleton width="45%" height={12} />
+          <Skeleton height={5} round />
+        </View>
+        <Skeleton width={28} height={12} />
+      </View>
+    </SkeletonGroup>
+  );
+}
+
+/** Misma forma que un nivel con sus tarjetas, para que no "salte" al cargar. */
+function CaseListSkeleton() {
+  return (
+    <SkeletonGroup>
+      <View style={styles.scroll} testID="case-list-loading">
+        <View style={styles.tierHeader}>
+          <Skeleton width={34} height={34} round />
+          <View style={{flex: 1, gap: 6}}>
+            <Skeleton width={60} height={10} />
+            <Skeleton width="50%" height={16} />
+          </View>
+        </View>
+        {[0, 1, 2].map(i => (
+          <View key={i} style={styles.nodeRow}>
+            <View style={styles.spine}>
+              <Skeleton width={PIN} height={PIN} round />
+            </View>
+            <View style={styles.card}>
+              <Skeleton width={50} height={12} style={{marginBottom: space.md}} />
+              <Skeleton width="75%" height={20} style={{marginBottom: space.sm}} />
+              <Skeleton width="55%" height={12} style={{marginBottom: space.md}} />
+              <Skeleton height={12} style={{marginBottom: 6}} />
+              <Skeleton width="85%" height={12} />
+            </View>
+          </View>
+        ))}
+      </View>
+    </SkeletonGroup>
   );
 }
 
@@ -379,4 +433,10 @@ const styles = StyleSheet.create({
   cta: {color: colors.accent, fontSize: font.small, fontWeight: '700', letterSpacing: 1, marginTop: space.md},
   solvedTag: {color: colors.gold, fontSize: font.tiny, fontWeight: '800', letterSpacing: 1},
   dim: {color: colors.textDim},
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(13, 13, 20, 0.88)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

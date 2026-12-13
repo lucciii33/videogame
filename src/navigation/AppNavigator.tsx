@@ -11,7 +11,8 @@ import AuthScreen from '../screens/AuthScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import {useAuth} from '../context/AuthContext';
 import {colors} from '../theme';
-import {ActivityIndicator, View} from 'react-native';
+import {View} from 'react-native';
+import {DetectiveLoader} from '../components/Loaders';
 
 const Stack = createNativeStackNavigator();
 
@@ -34,7 +35,7 @@ export default function AppNavigator() {
   if (loading) {
     return (
       <View style={{flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center'}}>
-        <ActivityIndicator color={colors.gold} />
+        <DetectiveLoader />
       </View>
     );
   }
