@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
+  Linking,
   Platform,
   ScrollView,
   StyleSheet,
@@ -13,6 +14,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
+import { PRIVACY_URL } from '../api/config';
 import { colors, font, radius, space } from '../theme';
 
 export default function AuthScreen() {
@@ -24,6 +26,15 @@ export default function AuthScreen() {
   const [busy, setBusy] = useState(false);
 
   const isRegister = mode === 'register';
+
+  const openPrivacy = () => {
+    Linking.openURL(PRIVACY_URL).catch(() =>
+      Alert.alert(
+        'No se pudo abrir',
+        `Consulta la política de privacidad en:\n${PRIVACY_URL}`,
+      ),
+    );
+  };
 
   const submit = async () => {
     if (
@@ -148,6 +159,16 @@ export default function AuthScreen() {
               </Text>
             )}
           </TouchableOpacity>
+
+          {isRegister && (
+            <Text style={styles.legal}>
+              Al crear una cuenta aceptas nuestra{' '}
+              <Text style={styles.legalLink} onPress={openPrivacy} testID="auth-privacy">
+                política de privacidad
+              </Text>
+              .
+            </Text>
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -211,4 +232,12 @@ const styles = StyleSheet.create({
     minHeight: 54,
   },
   primaryTxt: { color: '#fff', fontWeight: '800', letterSpacing: 1.5 },
+  legal: {
+    color: colors.textDim,
+    fontSize: font.small,
+    lineHeight: 19,
+    textAlign: 'center',
+    marginTop: space.lg,
+  },
+  legalLink: { color: colors.gold, textDecorationLine: 'underline' },
 });

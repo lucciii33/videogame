@@ -19,9 +19,13 @@ const DEV_HOST =
 
 // Producción (TestFlight / App Store). Debe ser HTTPS: Info.plist tiene
 // NSAllowsArbitraryLoads = false, así que iOS bloquea cualquier http:// plano.
-// TODO: reemplazar por la URL real del backend antes de compilar en Release.
-const PROD_HOST = 'https://CAMBIAME.onrender.com';
+const PROD_HOST = 'https://gamebackend-6oqo.onrender.com';
 
 export const API_HOST = __DEV__ ? DEV_HOST : PROD_HOST;
 
 export const API_BASE_URL = `${API_HOST}/api`;
+
+// Política de privacidad. Cuelga del host, no de /api: es una página HTML
+// pública, la misma URL que se declara en App Store Connect. El texto vive solo
+// en el backend; la app únicamente enlaza a él.
+export const PRIVACY_URL = `${API_HOST}/privacy`;

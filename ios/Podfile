@@ -32,5 +32,14 @@ target 'NativeApp' do
       mac_catalyst_enabled: false
       # :ccache_enabled => true
     )
+
+    # fmt 11.0.2 no compila con el clang de Xcode 26 en C++20 (consteval)
+    installer.pods_project.targets.each do |target|
+      if target.name == 'fmt'
+        target.build_configurations.each do |config|
+          config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
+        end
+      end
+    end
   end
 end

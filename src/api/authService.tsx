@@ -48,4 +48,17 @@ export const authService = {
       throw new Error(errorMessage(e));
     }
   },
+
+  /**
+   * Borra la cuenta y todas sus partidas. Irreversible. El backend reconfirma
+   * la contraseña porque el token vive 30 días guardado en el dispositivo.
+   */
+  deleteAccount: async (password: string): Promise<void> => {
+    try {
+      // axios manda el cuerpo de un DELETE en `data`, no como segundo argumento.
+      await client.delete('/game-auth/me', {data: {password}});
+    } catch (e: any) {
+      throw new Error(errorMessage(e));
+    }
+  },
 };

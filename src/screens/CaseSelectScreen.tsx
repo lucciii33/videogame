@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {Lock, Check, Star, Fingerprint} from 'lucide-react-native';
+import {Lock, Check, Star, Fingerprint, Settings} from 'lucide-react-native';
 import {gameService, CaseSummary} from '../api/gameService';
 import {useGame} from '../context/GameContext';
 import {buildBoard, getSolvedCaseIds, Board, CaseNode, Tier} from '../game/levels';
@@ -69,8 +69,18 @@ export default function CaseSelectScreen({navigation}: any) {
   return (
     <SafeAreaView style={styles.safe} edges={['top']} testID="case-select-screen">
       <View style={styles.header}>
-        <Text style={styles.kicker}>ARCHIVO CRIMINAL</Text>
-        <Text style={styles.title}>Expedientes</Text>
+        <View style={styles.titleRow}>
+          <View style={{flex: 1}}>
+            <Text style={styles.kicker}>ARCHIVO CRIMINAL</Text>
+            <Text style={styles.title}>Expedientes</Text>
+          </View>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Settings')}
+            hitSlop={12}
+            testID="open-settings">
+            <Settings size={24} color={colors.textMuted} />
+          </TouchableOpacity>
+        </View>
         {!loading && (
           <View style={styles.rankCard}>
             <Fingerprint size={22} color={colors.gold} />
@@ -262,6 +272,7 @@ const SPINE_W = 56;
 const styles = StyleSheet.create({
   safe: {flex: 1, backgroundColor: colors.bg},
   header: {paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.md},
+  titleRow: {flexDirection: 'row', alignItems: 'center', gap: space.md},
   kicker: {color: colors.accent, fontSize: font.small, letterSpacing: 2, fontWeight: '700'},
   title: {color: colors.text, fontSize: font.title, fontWeight: '700', marginTop: 4},
   rankCard: {

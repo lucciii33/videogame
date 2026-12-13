@@ -80,6 +80,17 @@ export async function getSolvedCaseIds(): Promise<string[]> {
 }
 
 /**
+ * Borra la caché local de progreso. Se llama al eliminar la cuenta: el backend
+ * ya no tiene las sesiones, y sin esto el siguiente jugador que se registre en
+ * este teléfono heredaría los casos resueltos del anterior.
+ */
+export async function clearSolvedCache(): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(SOLVED_KEY);
+  } catch {}
+}
+
+/**
  * Marca un caso como resuelto en la caché local (optimista). El backend ya
  * es la verdad —la sesión quedó con status "won"—, pero esto desbloquea el
  * nivel al instante sin esperar a re-consultar la API.

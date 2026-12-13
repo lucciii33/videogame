@@ -8,6 +8,7 @@ import SceneExploreScreen from '../screens/SceneExploreScreen';
 import AccusationScreen from '../screens/AccusationScreen';
 import OnboardingScreen from '../screens/OnboardingScreen';
 import AuthScreen from '../screens/AuthScreen';
+import SettingsScreen from '../screens/SettingsScreen';
 import {useAuth} from '../context/AuthContext';
 import {colors} from '../theme';
 import {ActivityIndicator, View} from 'react-native';
@@ -53,6 +54,7 @@ export default function AppNavigator() {
             <Stack.Screen name="Interrogation" component={InterrogationScreen} />
             <Stack.Screen name="SceneExplore" component={SceneExploreScreen} />
             <Stack.Screen name="Accusation" component={AccusationScreen} />
+            <Stack.Screen name="Settings" component={SettingsScreen} />
           </>
         )}
       </Stack.Navigator>

@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 import {authService, AuthUser, AuthPayload} from '../api/authService';
 import {setAuthToken, setUnauthorizedHandler} from '../api/client';
+import {clearSolvedCache} from '../game/levels';
 
 const TOKEN_KEY = 'detective.auth.token';
 const USER_KEY = 'detective.auth.user';
@@ -22,6 +23,7 @@ interface AuthContextValue {
   login: (payload: AuthPayload) => Promise<void>;
   register: (payload: AuthPayload) => Promise<void>;
   logout: () => Promise<void>;
+  deleteAccount: (password: string) => Promise<void>;
   completeOnboarding: () => Promise<void>;
 }
 
@@ -90,6 +92,20 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
     ]);
   }, []);
 
+  /**
+   * Borra la cuenta en el servidor y deja el dispositivo limpio. Además del
+   * token y el usuario hay que tirar la caché de progreso: si no, el siguiente
+   * que se registre en este teléfono vería los casos resueltos del anterior.
+   */
+  const deleteAccount = useCallback(
+    async (password: string) => {
+      await authService.deleteAccount(password);
+      await clearSolvedCache();
+      await logout();
+    },
+    [logout],
+  );
+
   // Un 401 en cualquier request significa que el token guardado ya no sirve:
   // cerramos sesión para que el navigator devuelva al usuario al login.
   useEffect(() => {
@@ -113,9 +129,20 @@ export function AuthProvider({children}: {children: React.ReactNode}) {
       login,
       register,
       logout,
+      deleteAccount,
       completeOnboarding,
     }),
-    [user, token, loading, onboardingSeen, login, register, logout, completeOnboarding],
+    [
+      user,
+      token,
+      loading,
+      onboardingSeen,
+      login,
+      register,
+      logout,
+      deleteAccount,
+      completeOnboarding,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
